@@ -264,6 +264,7 @@
         select[disabled][aria-disabled="true"] {
             background-color: #ffffff;
         }
+
         select[disabled] {
             background-color: #acfb64;
         }
@@ -330,12 +331,29 @@
             width: 50%;
         }
 
-        .range-container input {
-            width: 38%;
+        .container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .name-container input {
-            width: 100%;
+        .range-container input[type="number"] {
+            flex: 1;
+        }
+
+        .string-container input[type="checkbox"] {
+            flex: 0 0 auto;
+        }
+
+        .string-container h4 {
+            flex: 0 0 auto;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .string-container input[type="text"] {
+            flex: 1;
+            min-width: 0;
         }
 
         .setting-and-presentation-container {
@@ -351,23 +369,29 @@
             font-size: 1.5rem;
             color: white;
         }
+
         #settings-scale > button {
             width: 100%;
             height: 40px;
             margin-top: 10px;
         }
+
         #settings-scale > div {
             display: flex;
         }
+
         #settings-scale > div > div {
             width: 50%;
         }
+
         #settings-scale h3 {
             color: white;
         }
+
         #settings-scale input {
             width: 100%;
         }
+
         #settings-host > button {
             width: 100%;
             height: 40px;
@@ -375,12 +399,70 @@
             background-color: darkred;
             color: white;
         }
+
         #container-selector {
             width: 100%;
+        }
+
+        #overlay > h4 {
+            color: #000000;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80vw;
+            height: 80vh;
+            background-color: #888888;
+            z-index: 999999;
+            border-radius: 15px;
+
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            box-sizing: border-box;
+
+            transform: translate(-50%, -50%);
+        }
+
+        #logBox {
+            flex: 1;
+            width: 98.5%;
+            resize: none;
+            background: #111;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 14px;
+            outline: none;
+            border-radius: 15px;
+        }
+
+        #log-controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        #log-controls > button {
+            padding: 5px;
+        }
+
+        .hidden {
+            visibility: hidden;
         }
     </style>
 </head>
 <body>
+<div id="overlay" class="hidden">
+    <h4>Fatal Error was occupied!</h4>
+    <textarea id="logBox" readonly></textarea>
+    <div id="log-controls">
+        <button onclick="stopSession()">Exit session</button>
+    </div>
+</div>
+
 <div id="modalOverlay">
     <div id="modalWindow">
         <ul class="modal-list">
@@ -430,9 +512,9 @@
                     </div>
                     <div id="model-upload">
                         <h3>Upload</h3>
-                        <input type="text" placeholder="Model name" id="model-name">
-                        <input type="file" name="model-file" id="model-file-upload" accept=".tflite">
-                        <input type="file" name="model-labels" id="model-labels-upload" accept=".txt">
+                        <input type="text" placeholder="Upload name" id="model-name">
+                        <select id="model-file-type"></select>
+                        <input type="file" name="model-labels" id="model-labels-upload" accept="*.*">
                         <div class="button-container">
                             <button onclick="upload()">Upload</button>
                         </div>
@@ -441,69 +523,7 @@
             </div>
             <div id="settings-container">
                 <h2 style="margin-bottom: 5px">Containers</h2>
-                <div id="container-settings">
-                    <div>
-                        <h4>Id</h4>
-                        <select id="container-selector">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                        </select>
-                    </div>
-                    <div class="name-container">
-                        <h4>Name</h4>
-                        <input type="text" id="container-name" placeholder="Container name">
-                    </div>
-                    <div class="ai-container">
-                        <h4>AI</h4>
-                        <select id="ai-container-model"></select>
-                        <select id="ai-container-type"></select>
-                    </div>
-                    <div class="range-container">
-                        <h4>Color/R</h4>
-                        <input type="number" name="container-color-r-min" id="container-color-r-min"
-                               placeholder="Red min">
-                        <p><= r <=</p>
-                        <input type="number" name="container-color-r-max" id="container-color-r-max"
-                               placeholder="Red max">
-                    </div>
-                    <div class="range-container">
-                        <h4>Color/G</h4>
-                        <input type="number" name="container-color-g-min" id="container-color-g-min"
-                               placeholder="Green min">
-                        <p><= g <=</p>
-                        <input type="number" name="container-color-g-max" id="container-color-g-max"
-                               placeholder="Green max">
-                    </div>
-                    <div class="range-container">
-                        <h4>Color/B</h4>
-                        <input type="number" name="container-color-b-min" id="container-color-b-min"
-                               placeholder="Blue min">
-                        <p><= b <=</p>
-                        <input type="number" name="container-color-b-max" id="container-color-b-max"
-                               placeholder="Blue max">
-                    </div>
-                    <div class="range-container">
-                        <h4>Scale/W</h4>
-                        <input type="number" name="container-size-w-min" id="container-size-w-min"
-                               placeholder="Width min">
-                        <p><= w <=</p>
-                        <input type="number" name="container-size-w-max" id="container-size-w-max"
-                               placeholder="Width max">
-                    </div>
-                    <div class="range-container">
-                        <h4>Scale/H</h4>
-                        <input type="number" name="container-size-h-min" id="container-size-h-min"
-                               placeholder="Height min">
-                        <p><= h <=</p>
-                        <input type="number" name="container-size-h-max" id="container-size-h-max"
-                               placeholder="Height max">
-                    </div>
-                    <button style="margin-top: 5px; padding: 10px" onclick="saveContainer()">Save</button>
-                </div>
+                <div id="container-settings"></div>
             </div>
             <div id="settings-scale">
                 <h2 style="margin-bottom: 5px">Scale Calibration</h2>
@@ -517,13 +537,15 @@
                         <input type="text" name="result-scale" id="result-scale" disabled>
                     </div>
                 </div>
-                <button id="calibrate-button" title="Connect camera before calibration" onclick="calibrate()" disabled>Calibrate</button>
+                <button id="calibrate-button" title="Connect camera before calibration" onclick="calibrate()" disabled>
+                    Calibrate
+                </button>
             </div>
             <div id="settings-host">
                 <h2 style="margin-bottom: 5px">Host</h2>
                 <button id="host-reset-config" onclick="hostResetConfigs()">Reset configs</button>
                 <button id="host-reset-models" onclick="hostResetModels()">Delete all models</button>
-<!--                 <button id="host-restart" onclick="hostRestart()">Restart Host</button> -->
+                <!--                 <button id="host-restart" onclick="hostRestart()">Restart Host</button> -->
             </div>
         </div>
     </div>
@@ -544,7 +566,7 @@
     <div class="data" id="data">
         <h1>Object information</h1>
         <table>
-            <tbody>
+            <tbody id="object-information-table">
             <tr>
                 <th>Parameter Name</th>
                 <th>Parameter Data</th>
@@ -599,15 +621,15 @@
                 <td id="component-motor-controls-data" class="data">
                     <div class="component-states-container">
                         <div class="component-state-container">
-                            <input id="motor-stop" class="component" type="radio" name="motor" value="s" checked>
+                            <input id="motor-stop" class="component" type="radio" name="motor" value="stop" checked>
                             <label for="motor-stop">Stop</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="motor-forward" class="component" type="radio" name="motor" value="f">
+                            <input id="motor-forward" class="component" type="radio" name="motor" value="forward">
                             <label for="motor-forward">Forward</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="motor-backward" class="component" type="radio" name="motor" value="b">
+                            <input id="motor-backward" class="component" type="radio" name="motor" value="backward">
                             <label for="motor-backward">Backward</label>
                         </div>
                     </div>
@@ -618,16 +640,16 @@
                 <td id="component-servo-1-controls-data" class="data">
                     <div class="component-states-container">
                         <div class="component-state-container">
-                            <input id="servo-1-open" class="component servo" type="radio" name="servo-1" value="o"
+                            <input id="servo-1-open" class="component servo" type="radio" name="servo-1" value="open"
                                    checked>
                             <label for="servo-1-open">Open</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-1-left" class="component servo" type="radio" name="servo-1" value="l">
+                            <input id="servo-1-left" class="component servo" type="radio" name="servo-1" value="left">
                             <label for="servo-1-left">Left</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-1-right" class="component servo" type="radio" name="servo-1" value="r">
+                            <input id="servo-1-right" class="component servo" type="radio" name="servo-1" value="right">
                             <label for="servo-1-right">Right</label>
                         </div>
                     </div>
@@ -638,16 +660,16 @@
                 <td id="component-servo-2-controls-data" class="data">
                     <div class="component-states-container">
                         <div class="component-state-container">
-                            <input id="servo-2-open" class="component servo" type="radio" name="servo-2" value="o"
+                            <input id="servo-2-open" class="component servo" type="radio" name="servo-2" value="open"
                                    checked>
                             <label for="servo-2-open">Open</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-2-left" class="component servo" type="radio" name="servo-2" value="l">
+                            <input id="servo-2-left" class="component servo" type="radio" name="servo-2" value="left">
                             <label for="servo-2-left">Left</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-2-right" class="component servo" type="radio" name="servo-2" value="r">
+                            <input id="servo-2-right" class="component servo" type="radio" name="servo-2" value="right">
                             <label for="servo-2-right">Right</label>
                         </div>
                     </div>
@@ -658,16 +680,16 @@
                 <td id="component-servo-3-controls-data" class="data">
                     <div class="component-states-container">
                         <div class="component-state-container">
-                            <input id="servo-3-open" class="component servo" type="radio" name="servo-3" value="o"
+                            <input id="servo-3-open" class="component servo" type="radio" name="servo-3" value="open"
                                    checked>
                             <label for="servo-3-open">Open</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-3-left" class="component servo" type="radio" name="servo-3" value="l">
+                            <input id="servo-3-left" class="component servo" type="radio" name="servo-3" value="left">
                             <label for="servo-3-left">Left</label>
                         </div>
                         <div class="component-state-container">
-                            <input id="servo-3-right" class="component servo" type="radio" name="servo-3" value="r">
+                            <input id="servo-3-right" class="component servo" type="radio" name="servo-3" value="right">
                             <label for="servo-3-right">Right</label>
                         </div>
                     </div>
@@ -684,15 +706,18 @@
 </body>
 <script>
     const MotorState = Object.freeze({
-        STOP: 's',
-        FORWARD: 'f',
-        BACKWARD: 'b',
+        STOP: 'stop',
+        FORWARD: 'forward',
+        BACKWARD: 'backward',
     });
     const ServoState = Object.freeze({
-        OPEN: 'o',
-        LEFT: 'l',
-        RIGHT: 'r'
+        OPEN: 'open',
+        LEFT: 'left',
+        RIGHT: 'right',
     });
+
+    let modulesAll = {};
+    let modulesActive = {};
 
     const ws = new WebSocket(`ws://${window.location.host}/api/ws`);
 
@@ -713,12 +738,29 @@
         }
     }
 
-    function openPresentation() {}
-    
+    const logBox = document.getElementById("logBox");
+
+    function addLog(text) {
+        logBox.value += text + "\n";
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+
+    function openLogs() {
+        document.getElementById("overlay").classList.remove("hidden");
+    }
+
+    function closeLogs() {
+        document.getElementById("overlay").classList.add("hidden");
+    }
+
+    function openPresentation() {
+    }
+
     function hostConfirmation(task) {
         return confirm(`Are you sure you want to ${task}?`);
     }
-    
+
     function hostResetConfigs() {
         if (!hostConfirmation("reset configs")) return;
         ws.send(JSON.stringify({
@@ -726,7 +768,7 @@
         }));
         location.reload();
     }
-    
+
     function hostResetModels() {
         if (!hostConfirmation("reset models")) return;
         ws.send(JSON.stringify({
@@ -734,7 +776,7 @@
         }));
         location.reload();
     }
-    
+
     function hostRestart() {
         if (!hostConfirmation("restart host")) return;
         ws.send(JSON.stringify({
@@ -742,7 +784,7 @@
         }));
         location.reload();
     }
-    
+
     function calibrate() {
         ws.send(JSON.stringify({
             "type": "calibrate",
@@ -751,33 +793,23 @@
         document.getElementById("calibrate-button").disabled = true;
         document.getElementById("calibrate-button").title = "Put object on camera";
     }
-    
+
     const canvas = document.getElementById("preview");
     const ctx = canvas.getContext("2d");
 
     async function upload() {
-        const nameInput = document.getElementById("model-name");
-        const modelInput = document.getElementById("model-file-upload");
-        const labelsInput = document.getElementById("model-labels-upload");
+        ws.send(JSON.stringify({
+            "type": "upload",
+            "name": document.getElementById("model-name").value,
+            "upload_type": document.getElementById("model-file-type").value
+        }))
+    }
 
-        const modelName = nameInput.value;
-        const modelFile = modelInput.files[0];
-        const modelLabels = labelsInput.files[0];
-
-        const formData = new FormData();
-
-        formData.append("name", modelName);
-        formData.append("model", modelFile);
-        formData.append("labels", modelLabels);
-
-        await fetch(`http://${window.location.host}/api/upload`, {
-            method: "POST",
-            body: formData
-        });
-
-        nameInput.value = "";
-        modelInput.value = "";
-        labelsInput.value = "";
+    async function uploadExpansions() {
+        ws.send(JSON.stringify({
+            "type": "uploadExpansions",
+            "upload_type": document.getElementById("model-file-type").value
+        }))
     }
 
     function drawArrow(x1, y1, x2, y2, stokeSize, withHead) {
@@ -936,7 +968,7 @@
                 break;
         }
     }
-    
+
     function updateControls() {
         if (motorState === MotorState.STOP) {
             document.getElementById("motor-stop").checked = true;
@@ -953,50 +985,50 @@
             document.getElementById("motor-forward").checked = false;
             document.getElementById("motor-backward").checked = true;
         }
-        
-        if (servo1State === ServoState.OPEN){
+
+        if (servo1State === ServoState.OPEN) {
             document.getElementById("servo-1-open").checked = true;
             document.getElementById("servo-1-left").checked = false;
             document.getElementById("servo-1-right").checked = false;
         }
-        if (servo1State === ServoState.LEFT){
+        if (servo1State === ServoState.LEFT) {
             document.getElementById("servo-1-open").checked = false;
             document.getElementById("servo-1-left").checked = true;
             document.getElementById("servo-1-right").checked = false;
         }
-        if (servo1State === ServoState.RIGHT){
+        if (servo1State === ServoState.RIGHT) {
             document.getElementById("servo-1-open").checked = false;
             document.getElementById("servo-1-left").checked = false;
             document.getElementById("servo-1-right").checked = true;
         }
 
-        if (servo2State === ServoState.OPEN){
+        if (servo2State === ServoState.OPEN) {
             document.getElementById("servo-2-open").checked = true;
             document.getElementById("servo-2-left").checked = false;
             document.getElementById("servo-2-right").checked = false;
         }
-        if (servo2State === ServoState.LEFT){
+        if (servo2State === ServoState.LEFT) {
             document.getElementById("servo-2-open").checked = false;
             document.getElementById("servo-2-left").checked = true;
             document.getElementById("servo-2-right").checked = false;
         }
-        if (servo2State === ServoState.RIGHT){
+        if (servo2State === ServoState.RIGHT) {
             document.getElementById("servo-2-open").checked = false;
             document.getElementById("servo-2-left").checked = false;
             document.getElementById("servo-2-right").checked = true;
         }
-        
-        if (servo3State === ServoState.OPEN){
+
+        if (servo3State === ServoState.OPEN) {
             document.getElementById("servo-3-open").checked = true;
             document.getElementById("servo-3-left").checked = false;
             document.getElementById("servo-3-right").checked = false;
         }
-        if (servo3State === ServoState.LEFT){
+        if (servo3State === ServoState.LEFT) {
             document.getElementById("servo-3-open").checked = false;
             document.getElementById("servo-3-left").checked = true;
             document.getElementById("servo-3-right").checked = false;
         }
-        if (servo3State === ServoState.RIGHT){
+        if (servo3State === ServoState.RIGHT) {
             document.getElementById("servo-3-open").checked = false;
             document.getElementById("servo-3-left").checked = false;
             document.getElementById("servo-3-right").checked = true;
@@ -1042,6 +1074,15 @@
         ws.send(JSON.stringify({
             "type": "info"
         }))
+        ws.send(JSON.stringify({
+            "type": "getDirections"
+        }))
+        ws.send(JSON.stringify({
+            "type": "getGatesCount"
+        }))
+        ws.send(JSON.stringify({
+            "type": "getGates"
+        }))
     }
 
     function infoModel() {
@@ -1050,7 +1091,14 @@
         }))
     }
 
+    function infoContainers() {
+        ws.send(JSON.stringify({
+            "type": "infoContainers"
+        }))
+    }
+
     function getContainer() {
+        if (document.getElementById("container-selector").childNodes.length < 1) return;
         ws.send(JSON.stringify({
             "type": "getContainer",
             "id": document.getElementById("container-selector").value
@@ -1063,16 +1111,17 @@
             "type": "useModel",
             "model": document.getElementById('model-selector').disabled ? "" : document.getElementById('model-selector').value.split("-")[1]
         }))
-        infoModel()
     }
 
     function updateHardware() {
         ws.send(JSON.stringify({
             "type": "sync",
             "motor": motorState,
-            "servo_1": servo1State,
-            "servo_2": servo2State,
-            "servo_3": servo3State
+            "gates": [
+                servo1State,
+                servo2State,
+                servo3State
+            ]
         }))
     }
 
@@ -1086,63 +1135,81 @@
         document.getElementById('parameter-container').innerText = aiName === null ? `Request type detection` : (containerId === "" ? `7 (Trash)` : `${containerId} (${containerName})`);
     }
 
-    function containerAiList() {
-        ws.send(JSON.stringify({
-            "type": "containerAiList"
-        }))
-    }
-
-    function containerAiClasses() {
-        ws.send(JSON.stringify({
-            "type": "containerAiClasses",
-            "model": document.getElementById('ai-container-model').value
-        }))
-    }
 
     function saveContainer() {
-        ws.send(JSON.stringify({
-            "type": "setContainer",
-            "container": {
-                "id": document.getElementById("container-selector").value,
-                "name": document.getElementById("container-name").value,
-                "ai": {
-                    "type": document.getElementById("ai-container-type").value,
-                    "model": document.getElementById("ai-container-model").value
-                },
-                "color": {
-                    "r": {
-                        "min": document.getElementById("container-color-r-min").value,
-                        "max": document.getElementById("container-color-r-max").value
-                    },
-                    "g": {
-                        "min": document.getElementById("container-color-g-min").value,
-                        "max": document.getElementById("container-color-g-max").value
-                    },
-                    "b": {
-                        "min": document.getElementById("container-color-b-min").value,
-                        "max": document.getElementById("container-color-b-max").value
+        const containerObj = {};
+
+        [...document.getElementById("container-settings").children].forEach(c => {
+            if (!c.classList.contains("container")) return;
+
+            switch (c.classList[0]) {
+
+                case "string-container": {
+                    const input = c.querySelector('input[type="text"]');
+                    if (!input) return;
+                    if (input.id === "container-name") {
+                        containerObj["name"] = input.value;
+                        break;
                     }
-                },
-                "size": {
-                    "width": {
-                        "min": document.getElementById("container-size-w-min").value,
-                        "max": document.getElementById("container-size-w-max").value
-                    },
-                    "height": {
-                        "min": document.getElementById("container-size-h-min").value,
-                        "max": document.getElementById("container-size-h-max").value
-                    }
+                    containerObj[input.id] = input.value;
+                    break;
+                }
+
+                case "range-container": {
+                    const minInput = c.querySelector('input[id$="-min"]');
+                    const maxInput = c.querySelector('input[id$="-max"]');
+
+                    if (!minInput || !maxInput) return;
+
+                    const baseKey = minInput.id.replace(/-min$/, '');
+
+                    containerObj[baseKey] = {
+                        min: Number(minInput.value),
+                        max: Number(maxInput.value)
+                    };
+
+                    break;
                 }
             }
+        });
+
+        ws.send(JSON.stringify({
+            type: "setContainer",
+            id: parseInt(document.getElementById("container-selector").value),
+            container: containerObj
+        }));
+    }
+
+    function getContainerPattern() {
+        ws.send(JSON.stringify({
+            "type": "getContainersPreset"
+        }))
+    }
+
+    function modulesInfo() {
+        ws.send(JSON.stringify({
+            "type": "getModulesAll",
+        }))
+        ws.send(JSON.stringify({
+            "type": "getModulesActive",
+        }))
+    }
+
+    function uploadsInfo() {
+        ws.send(JSON.stringify({
+            "type": "uploadTypes"
         }))
     }
 
     ws.onopen = () => {
+        modulesInfo();
+        uploadsInfo();
+        getContainerPattern();
+        infoContainers();
         infoHardware();
         infoModel();
-        getContainer();
     }
-    ws.onmessage = (e) => {
+    ws.onmessage = async (e) => {
         const data = JSON.parse(e.data);
         console.log(data)
         switch (data.type) {
@@ -1164,12 +1231,18 @@
                     if (data.camera.availablePorts.length === 0) {
                         cp.innerHTML += `<option value="none">No available ports. Check camera and reopen selector</option>`;
                     } else {
-                        for (let port in data.camera.availablePorts) {
-                            cp.innerHTML += `<option value="cam-%PORT%">/dev/video%PORT%</option>`.replaceAll("%PORT%", port);
+                        for (let i = 0; i < data.camera.availablePorts.length; i++) {
+                            cp.innerHTML += `<option value="%PORT%">%PORT%</option>`.replaceAll("%PORT%", data.camera.availablePorts[i]);
                         }
                     }
                 }
                 document.getElementById("result-scale").value = data.calibration;
+                break;
+            case "log":
+                addLog(data.log)
+                break;
+            case "error":
+                openLogs()
                 break;
             case "connectedCam":
                 document.getElementById("camera-port").disabled = true;
@@ -1193,9 +1266,30 @@
                 updateControls();
                 break;
             case "parameter":
-                if (!isControlsManual)
-                    activeContainerId = data.container === null ? 7 : parseInt(data.container.id);
-                updateParameter(data.aiType, data.aiName, data.r, data.g, data.b, data.w, data.h, data.container === null ? 7 : parseInt(data.container.id), data.container === null ? "Trash" : data.container.name);
+                const params = data.parameters ?? data;
+
+                document.querySelectorAll("#object-information-table td.data").forEach(cell => {
+                    const id = cell.id;
+
+                    if (id === "parameter-container") {
+                        cell.innerText = params.container ?? "null";
+                        return;
+                    }
+
+                    const prefix = id.replace(/-object$/, '');
+
+                    const matched = Object.entries(params)
+                        .filter(([key]) => key.startsWith(prefix));
+
+                    if (matched.length > 0) {
+                        cell.innerText = matched.map(([_, v]) => v).join(", ");
+                    } else {
+                        cell.innerText = "No information available yet";
+                    }
+                });
+
+                // TODO: Add WebSpecs
+
                 updateCanvas()
                 break;
             case "modelInfo":
@@ -1203,92 +1297,205 @@
                 document.getElementById('model-selector').disabled = false;
                 document.getElementById("model-selector").ariaDisabled = "false";
                 document.getElementById('button-ai-use').innerText = "Use"
-                if (data.model !== "") {
-                    document.getElementById('model-selector').innerHTML = `<option value="ai-%NAME%">%NAME%</option>`.replaceAll("%NAME%", data.model);
-                    document.getElementById('model-selector').value = "ai-%NAME%".replaceAll("%NAME%", data.model)
-                    document.getElementById('model-selector').disabled = true;
-                    document.getElementById("model-selector").ariaDisabled = "false";
-                    document.getElementById('button-ai-use').innerText = "Unuse"
-                } else {
-                    for (const dataKey of data.modelsList) {
-                        document.getElementById('model-selector').innerHTML += `<option value="ai-%NAME%">%NAME%</option>`.replaceAll("%NAME%", dataKey.split('.')[0]);
-                    }
-                    if (data.modelsList.length === 0) {
-                        document.getElementById('model-selector').innerHTML = `<option value="">No available models</option>`;
-                        document.getElementById("model-selector").disabled = true;
-                        document.getElementById("model-selector").ariaDisabled = "true";
-                    }
+                for (const dataKey of data.modelsList) {
+                    document.getElementById('model-selector').innerHTML += `<option value="ai-${dataKey.split('.')[0]}">${dataKey.split('.')[0]}</option>`;
                 }
-                getContainer()
+                if (data.modelsList.length === 0) {
+                    document.getElementById('model-selector').innerHTML = `<option value="">No available models</option>`;
+                    document.getElementById("model-selector").disabled = true;
+                    document.getElementById("model-selector").ariaDisabled = "true";
+                }
                 break;
-            case "containerAiList":
-                document.getElementById("ai-container-model").innerHTML = `<option value="">Disabled</option>`;
-                document.getElementById("ai-container-model").disabled = false;
-                document.getElementById("ai-container-model").ariaDisabled = "false";
-                for (const datum of data.available) {
-                    document.getElementById("ai-container-model").innerHTML += `<option value="%DATA%">%DATA%</option>`.replaceAll("%DATA%", datum.split('.')[0]);
-                }
-                if (data.available.length !== 0) {
-                    containerAiClasses();
-                } 
-                break;
-            case "containerAiClasses":
-                document.getElementById("ai-container-type").innerHTML = `<option value="">Disabled</option>`;
-                document.getElementById("ai-container-type").disabled = false;
-                document.getElementById("ai-container-type").ariaDisabled = "false";
-                
-                for (const datum of data.classes) {
-                    document.getElementById("ai-container-type").innerHTML += `<option value="%DATA%">%DATA%</option>`.replaceAll("%DATA%", datum);
-                }
+            case "modelUse":
+                document.getElementById("model-selector").disabled = true;
+                document.getElementById("model-selector").ariaDisabled = "true";
                 break;
             case "getContainer":
-                containerAiList();
+                [...document.getElementById("container-settings").children].forEach(c => {
+                    if (!c.classList.contains("container")) return;
+
+                    switch (c.classList[0]) {
+                        case "string-container": {
+                            const input = c.querySelector('input[type="text"]');
+                            if (input) {
+                                input.value = data.container?.[input.id] ?? '';
+                            }
+                        }
+
+                        case "range-container": {
+                            const minInput = c.querySelector('input[id$="-min"]');
+                            const maxInput = c.querySelector('input[id$="-max"]');
+
+                            if (!minInput || !maxInput) return;
+
+                            const baseKey = minInput.id.replace(/-min$/, '');
+                            const value = data.container?.[baseKey];
+
+                            if (value) {
+                                minInput.value = value.min ?? '';
+                                maxInput.value = value.max ?? '';
+                            }
+
+                            break;
+                        }
+                    }
+                });
                 document.getElementById("container-name").value = data.container.name;
 
-                setModelAndType(data.container.ai.model, data.container.ai.type);
-
-                document.getElementById("container-color-r-min").value = data.container.color.r.min;
-                document.getElementById("container-color-r-max").value = data.container.color.r.max;
-                document.getElementById("container-color-g-min").value = data.container.color.g.min;
-                document.getElementById("container-color-g-max").value = data.container.color.g.max;
-                document.getElementById("container-color-b-min").value = data.container.color.b.min;
-                document.getElementById("container-color-b-max").value = data.container.color.b.max;
-
-                document.getElementById("container-size-w-min").value = data.container.size.width.min;
-                document.getElementById("container-size-w-max").value = data.container.size.width.max;
-                document.getElementById("container-size-h-min").value = data.container.size.height.min;
-                document.getElementById("container-size-h-max").value = data.container.size.height.max;
                 break;
             case "calibrate":
                 document.getElementById("result-scale").value = data.result;
                 document.getElementById("calibrate-button").disabled = false;
                 document.getElementById("calibrate-button").title = "Set real scale of object in cm";
                 break;
+            case "infoContainers":
+                for (let i = 0; i < data.containers; i++) {
+                    document.getElementById("container-selector").innerHTML += `<option value="${i}">${i}</option>`
+                }
+                break;
+            case "getContainersPreset":
+                let result = `<div>
+                                    <h4>Id</h4>
+                                    <select id="container-selector" onchange="getContainer()"></select>
+                                </div>
+                                <div class="string-container container">
+                                    <h4>Name</h4>
+                                    <input type="text" id="container-name" placeholder="Container name">
+                                </div>`
+                for (const presNum in data.preset) {
+                    const pres = data.preset[presNum]
+
+                    result += `<div class="${pres.group.type}-container container">`
+                    result += `<input type="checkbox"
+                                    id="${pres.id}-state"
+                                    ${pres.enabled === true ? "checked" : ""}
+                                    ${(pres.group.id.startsWith("ai_") && pres.group.id.endsWith("baseai")) ? "disabled" : ""}
+                                >`
+                    result += `<h4>${(pres.group.id.startsWith("ai_") && pres.group.id.endsWith("baseai")) ? pres.module : pres.group.name}/${pres.name}</h4>`
+                    switch (pres.group.type) {
+                        case "range":
+                            result += `<input type="number" name="${pres.id}-min" id="${pres.id}-min"
+                                   placeholder="${pres.name} min">
+                            <p><= ${pres.name} <=</p>
+                            <input type="number" name="${pres.id}-max" id="${pres.id}-max"
+                                   placeholder="${pres.name} max">`;
+                            break;
+                        case "string":
+                            result += `<input type="text" id="${pres.id}" placeholder="${pres.name}"/>`
+                    }
+                    result += `</div>`;
+                }
+                result += `<button style="margin-top: 5px; padding: 10px" onclick="saveContainer()">Save</button>`
+                document.getElementById("container-settings").innerHTML = result
+                getContainer();
+
+                let result2 = `<tr>
+                                   <th>Parameter Name</th>
+                                   <th>Parameter Data</th>
+                               </tr>`
+                const groups = {};
+
+                data.preset
+                    .filter(item => item.enabled)
+                    .forEach(item => {
+                        const g = item.group;
+
+                        if (!groups[g.id]) {
+                            groups[g.id] = {
+                                name: g.name,
+                                id: g.id,
+                                parameters: []
+                            };
+                        }
+
+                        groups[g.id].parameters.push({
+                            name: item.name,
+                            id: item.id
+                        });
+                    });
+
+                for (const group of Object.values(groups)) {
+                    let paramsStr = "";
+
+                    group.parameters.forEach((param, i) => {
+                        paramsStr += param.name;
+                        if (i !== group.parameters.length - 1) {
+                            paramsStr += ", ";
+                        }
+                    });
+
+                    result2 += `<tr>
+                                    <td class="name">${group.name} (${paramsStr})</td>
+                                    <td class="data" id="${group.id}-object">
+                                        No information available yet
+                                    </td>
+                                </tr>`;
+                }
+
+
+                result2 += `<tr>
+                                <td class="name">Container (Id)</td>
+                                <td class="data" id="parameter-container">
+                                    No information available yet
+                                </td>
+                            </tr>`
+                document.getElementById("object-information-table").innerHTML = result2;
+                break;
+            case "getModulesAll":
+                modulesAll = data.modules
+                break;
+            case "getModulesActive":
+                modulesActive = data.modules
+                break;
+            case "upload":
+                const uploadInput = document.getElementById("model-labels-upload");
+
+                const fileToUpload = uploadInput.files[0];
+                const formData = new FormData();
+                formData.append("name", document.getElementById("model-name").value);
+                formData.append("file", fileToUpload);
+
+                await fetch(`http://${window.location.host}/api/upload/${data.id}`, {
+                    method: "POST",
+                    body: formData
+                });
+
+                uploadInput.value = "";
+                break;
+            case "uploadTypes":
+                const types = document.getElementById("model-file-type")
+                types.innerHTML = "";
+                for (const type of data.types) {
+                    types.innerHTML += `<option value="${type}">${type}</option>`;
+                }
+                uploadExpansions();
+                break;
+            case "uploadExtensions":
+                const el = document.getElementById("model-labels-upload");
+                if (!el) return;
+
+                el.accept = data.expansions.map(e => `.${e}`).join(",");
+                break;
+            case "getDirections":
+                break;
         }
     };
 
-    function setModelAndType(model, typeValue = "") {
-        const modelSelect = document.getElementById("ai-container-model");
-        const typeSelect = document.getElementById("ai-container-type");
-
-        const interval = setInterval(() => {
-            if ([...modelSelect.options].some(opt => opt.value === model)) {
-                modelSelect.value = model;
-                clearInterval(interval);
-
-                containerAiClasses()
-                const typeInterval = setInterval(() => {
-                    if ([...typeSelect.options].length > 0) {
-                        if (typeValue) typeSelect.value = typeValue;
-                        clearInterval(typeInterval);
-                    }
-                }, 50);
-            }
-        }, 50);
-    }
-    ws.onclose = () => {
+    function stopSession() {
+        alert("Your project is ass. Session terminated.");
         location.reload();
     }
+
+    window.addEventListener("beforeunload", () => {
+        ws.close();
+    });
+    ws.onclose = () => {
+        openLogs();
+    }
+
+    document.getElementById("model-file-type").addEventListener("change", (e) => {
+        uploadExpansions();
+    })
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('input[name="mode"]').forEach(radio => {
@@ -1322,15 +1529,13 @@
                 updateHardware();
             })
         });
-        document.getElementById('container-selector').addEventListener('change', (e) => {
-            getContainer()
-        })
         document.querySelectorAll('#settings-devices select').forEach(selector => {
             selector.addEventListener('mousedown', (e) => {
                 infoHardware();
             });
             selector.addEventListener('change', (e) => {
-                const [type, value] = e.target.value.split("-");
+                const value = e.target.value
+                const type = e.target.id === "hardware-port" ? "hw" : "cam";
                 switch (type) {
                     case "hw":
                         connectHardware(value);
@@ -1357,12 +1562,9 @@
                 }
             });
         });
-
-        document.getElementById('ai-container-model').addEventListener('change', (e) => {
-            containerAiClasses();
-        })
         updateCanvas();
-        //closeSettings(true)
+
+        closeSettings(true)
     })
 </script>
 </html>
